@@ -1,47 +1,51 @@
 import wave,numpy as np,glob
 from scipy.signal import butter,sosfilt
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
-SR=48000;D='/tmp/claude-0/s/220384000771/scratchpad/';T=36.0;N=int(T*SR);o=np.zeros((N+SR*4,2));OFF=1.45
+SR=48000;D='/tmp/claude-0/s/220384000771/scratchpad/';T=36.0;N=int(T*SR);o=np.zeros((N+SR*4,2));OFF=1.45;SFX=.052
 def rd(p):
     w=wave.open(p);return np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,w.getnchannels())/32768
-def add(n,t,db=0,rate=1,end=False,v=True):
-    x=rd(glob.glob(f'{D}sfx/*/{n:03d}-*.wav')[0])
+from scipy.signal import sosfiltfilt
+# (clip, start, end, align) align: 'on' = onset, 'pk' = loudest moment sits on the cue, 'end' = cue is the end
+C=dict(shuffle=(1,.09,1.10,'on'),roll=(1,1.60,2.86,'on'),soft=(1,3.02,4.22,'on'),rise=(1,4.44,5.38,'end'),air=(1,5.60,7.02,'pk'),burst=(1,7.22,8.02,'on'),boom=(1,8.17,10.50,'on'),
+ data=(2,.36,1.42,'pk'),warp=(2,2.38,3.05,'pk'),ding=(2,4.57,6.70,'on'),readout=(2,7.90,9.80,'on'),glitch=(2,10.60,12.42,'on'),stutter=(2,16.50,17.45,'on'),
+ taps=(3,.20,.96,'on'),tumble=(3,2.40,3.10,'on'),bell=(3,3.30,4.35,'on'),swish=(3,4.42,5.25,'pk'),clock=(3,6.58,7.66,'on'),type=(3,8.02,9.16,'on'),click=(3,9.25,9.40,'on'),
+ bass=(5,.62,1.20,'on'),chrono=(5,5.66,6.36,'on'),shift=(5,8.56,9.70,'pk'),riser=(5,13.12,14.36,'pk'))
+src={i:rd(f'{D}new/{i}.wav') for i in(1,2,3,5)};B={}
+for n,(c,a,b,al) in C.items():
+    x=src[c][int(a*SR):int(b*SR)].copy();hp={1:35,2:130,3:90,5:40}[c]
+    x=sosfiltfilt(butter(2,hp,'hp',fs=SR,output='sos'),x,axis=0);x=sosfilt(butter(1,9000,'lp',fs=SR,output='sos'),x,axis=0)
+    e=uniform_filter1d((x**2).mean(1),int(.1*SR),mode='constant');x/=np.sqrt(e.max())          # equal loudness, not equal peak
+    k=int(.004*SR);x[:k]*=np.linspace(0,1,k)[:,None];k=int(min(.12,(b-a)*.3)*SR);x[-k:]*=(np.linspace(1,0,k)**1.5)[:,None]
+    B[n]=(x,{'on':0,'pk':int(e.argmax()),'end':len(x)}[al])
+    q=x/np.abs(x).max();w=wave.open(f'{D}cuts/{n}.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((q*30000).astype(np.int16).tobytes());w.close()
+def add(n,t,db=0,rate=1,cut=None,v=True):
+    x,al=B[n]
+    if cut:x=x[:int(cut*SR)].copy();k=int(min(.06,cut*.4)*SR);x[-k:]*=np.linspace(1,0,k)[:,None]
     if rate!=1:
-        i=np.arange(0,len(x)-1,rate);x=np.stack([np.interp(i,np.arange(len(x)),x[:,c]) for c in(0,1)],1)
-    t=t+(OFF if v else 0);x=x/np.abs(x).max()*10**(db/20);s=max(int((t-(len(x)/SR if end else 0))*SR),0);o[s:s+len(x)]+=x
+        i=np.arange(0,len(x)-1,rate);x=np.stack([np.interp(i,np.arange(len(x)),x[:,c]) for c in(0,1)],1);al=al/rate
+    s=int((t+(OFF if v else 0))*SR-al);z=max(-s,0);s=max(s,0);x=x[z:][:len(o)-s];o[s:s+len(x)]+=x*10**(db/20)
 A=lambda *a,**k:add(*a,v=False,**k)
-# opening
-A(33,0,-9);A(28,.1,-13);A(108,.3,-14);A(41,.5,-18);A(3,1.0,-6);A(46,1.25,-12);A(30,1.27,-8);A(29,1.55,-11)
-for i in range(7):A(13,1.62+i*.05,-19,1+.05*i)
-add(1,1.14,-7);add(13,1.3,-6,.8);add(50,1.98,-9,1,True);add(90,2.0,-3);add(104,2.0,-9);add(98,2.0,-10);add(94,2.06,-9);add(96,2.15,-11);add(90,2.62,-6,.82);add(40,2.7,-14);add(39,2.95,-16,.7)
-# frog
-add(31,3.28,-9);add(86,3.82,-9);add(87,4.06,-7);add(38,4.15,-12);add(89,4.8,-3);add(92,4.82,-7);add(104,4.82,-13);add(91,4.52,-11)
-# bust
-add(30,5.36,-9);add(94,5.6,-13);add(47,6.0,-15);add(90,6.23,-5,1.2);add(104,6.23,-7);add(16,6.3,-11);add(16,6.4,-14,1.2);add(65,6.5,-13);add(91,6.76,-10)
-# clock
-add(42,7.32,-9);
-for i in range(12):add(71,7.55+1.25*(1-(1-i/12)**1.7),-19,1.1)
-add(72,8.74,-10);add(73,8.8,-14);add(91,9.22,-9)
-# files pile up
-add(31,9.7,-9);add(66,9.94,-13)
-for i in range(6):add(92,10.02+i*.24,-10+i*.6,.9+.07*i);add(45,11.34,-13) if i==5 else None
-# quiet, by hand
-add(106,11.6,-9);add(8,11.86,-8);add(27,12.5,-19);add(84,13.32,-20)
-add(30,14.22,-9)
-for k in [14.7,14.9,15.05,15.3,15.5,15.9]:add(2,k,-13);add(95,k,-19,1.3)
-add(95,15.95,-9);add(86,16.05,-12);add(90,16.22,-5);add(107,16.25,-12)
-# sigha
-add(37,16.92,-10);add(48,17.2,-15);add(99,17.26,-11);add(108,17.62,-9);add(35,18.24,-13);add(91,18.68,-9)
-for i in range(9):add(29,18.45+i*.08,-24,1.5+.1*(i%3))
-add(32,19.12,-11);add(94,19.38,-7);add(94,20.02,-7,1.08);add(94,20.74,-8,1.15);add(94,20.88,-11,1.2);add(94,21.0,-11,1.25);add(94,21.14,-11,1.3)
-add(49,21.68,-12)
-for i in range(6):add(24,21.98+i*.035,-9-i*.6,1+.06*i)
-add(60,22.22,-9);add(90,22.3,-13,1.3)
-add(43,22.84,-10);add(14,23.55,-3);add(16,23.56,-10,.8);add(38,23.7,-17);add(103,24.1,-13);add(91,24.6,-10);add(23,24.76,-9)
-add(36,25.25,-13);add(89,25.75,-11);add(92,26.15,-5);add(61,26.2,-15);add(92,26.75,-5,1.1);add(61,26.8,-15,1.12);add(103,27.42,-12);add(90,27.5,-9,1.2)
-add(41,28.52,-11);add(3,29.44,-7);add(28,29.68,-13);add(28,30.22,-13,1.1);add(28,30.6,-14,1.2);add(59,30.95,-10);add(91,30.46,-9)
-add(52,31.02,-15);add(99,31.3,-10);add(90,31.68,-9,1.1);add(83,32.34,-9);add(1,33.03,-3);add(2,33.12,-5);add(108,33.2,-7)
+# levels are dB of momentary loudness; 0 = soft accent, negative = texture
+A('swish',.25,-2);A('click',1.0,0);A('data',1.36,-5);A('taps',1.62,-6,cut=.35)
+add('click',1.14,-2);add('stutter',1.3,-5,cut=.3);add('rise',1.98,-5);add('boom',2.0,3);add('tumble',2.06,-3);add('shuffle',2.62,-1)
+add('air',3.42,-3);add('swish',4.12,-1,1.1);add('bass',4.8,-1);add('soft',4.86,-6,cut=.5)
+add('warp',5.5,-3);add('shuffle',6.23,0);add('roll',6.5,-7,1.1,cut=.7);add('click',6.74,-3)
+add('data',7.46,-6);add('clock',7.62,-5);add('bell',8.80,-1);add('click',9.22,-4)
+add('swish',9.82,-3)
+for i in range(6):add('taps',9.98+i*.24,-6+i*.5,.95+.04*i,cut=.14)
+add('air',11.76,-5);add('boom',11.9,-4,.9)
+add('data',14.36,-6);add('stutter',14.72,-7);add('soft',15.4,-7,cut=.7);add('swish',16.02,-4);add('bass',16.24,0)
+add('warp',17.06,-3);add('ding',17.66,-1);add('swish',18.36,-4,1.15);add('type',18.46,-6,cut=.75)
+add('air',19.28,-4,1.1)
+for i,t in enumerate((19.42,20.04,20.78)):add('burst',t,-4,1+.06*i,cut=.3)
+add('roll',21.72,-6,1.2,cut=.6);add('tumble',22.2,-3,1.1);add('bell',22.3,-4,1.12)
+add('data',22.98,-6);add('ding',23.55,-2,1.25,cut=1.2);add('click',24.6,-4);add('click',24.76,-5,1.1)
+add('swish',25.46,-3);add('bass',26.15,-4,1.15);add('bass',26.75,-4,1.25);add('shuffle',27.44,-3)
+add('air',28.7,-4);add('click',29.44,-1);add('swish',29.8,-6);add('swish',30.35,-6,1.1);add('bell',30.95,-4)
+add('riser',31.2,-6);add('boom',31.6,-1);add('burst',32.34,-6,cut=.3);add('click',33.05,1);add('ding',33.12,-3)
 o=o[:N]
+# keep every accent soft: gentle limiter on the whole effects bus
+lv=np.sqrt(np.maximum(uniform_filter1d((o**2).mean(1),int(.05*SR)),0))+1e-9;o*=np.minimum(1,(1.25/lv)**.7)[:,None];pk=maximum_filter1d(np.abs(o).max(1),int(.006*SR));o*=uniform_filter1d(np.minimum(1,(3.2/(pk+1e-9))**.8),int(.004*SR))[:,None];o*=SFX
 # original quiet music bed: tense pulse, silence, then warm major resolve
 t=np.arange(N)/SR;m=np.zeros(N);BPM=112;bt=60/BPM;hz=lambda k:440*2**((k-69)/12)
 def note(f,s,d,a,kind):
@@ -76,7 +80,16 @@ v=rd(D+'v/vo.wav')[:,0];v=sosfilt(butter(2,85,'hp',fs=SR,output='sos'),v);v=v+.2
 env=np.sqrt(uniform_filter1d(v**2,int(.03*SR)))+1e-6;ref=np.percentile(env,92);v=v*np.minimum(1,(env/ref)**-.35*1.0)*np.where(env>ref*.02,1,.6);v=v/np.abs(v).max()*.86
 V=np.zeros(N);i=int(OFF*SR);V[i:i+len(v)]=v[:N-i]
 ve=uniform_filter1d(maximum_filter1d(np.abs(V),int(.12*SR)),int(.15*SR));du=1-.52*np.clip(ve/.35,0,1)
-x=V[:,None]+o*(.62*(1-.32*np.clip(ve/.35,0,1)))[:,None]+mus*(.42*du)[:,None]
+sf=o*(1-.35*np.clip(ve/.35,0,1))[:,None];x=V[:,None]+sf+mus*(.42*du)[:,None]
 x=np.tanh(x*1.05)/np.tanh(1.05)*.92
 w=wave.open(D+'v/mix.wav','wb');w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((x.clip(-1,1)*32767).astype(np.int16).tobytes())
-r=lambda z:20*np.log10(np.sqrt((z**2).mean())+1e-9);print('voice',r(V),'sfx',r(o*.62),'music',r(mus*.42*du[:,None]))
+r=lambda z:20*np.log10(np.sqrt((z**2).mean())+1e-9)
+mm=lambda z:20*np.log10(np.sqrt(uniform_filter1d((z**2).mean(1) if z.ndim>1 else z**2,int(.1*SR)).max())+1e-9)
+print('rms  voice %.1f sfx %.1f music %.1f'%(r(V),r(sf),r(mus*.42*du[:,None])));print('loudest 100ms  voice %.1f sfx %.1f'%(mm(V),mm(sf)))
+wv=lambda z,f:(lambda w:(w.setnchannels(2),w.setsampwidth(2),w.setframerate(SR),w.writeframes((z.clip(-1,1)*32767).astype(np.int16).tobytes()),w.close()))(wave.open(f,'wb'))
+wv(sf*8,D+'v/sfx_only.wav')
+# masking check: how far effects sit under the voice whenever the voice is speaking
+e1=uniform_filter1d(V**2,int(.1*SR));e2=np.maximum(uniform_filter1d((sf**2).mean(1),int(.1*SR)),1e-12);on=e1>10**(-3)*.1
+g=10*np.log10(e1[on]/e2[on]);print('voice above sfx while speaking: median %.0f dB, worst 1%% %.0f dB'%(np.median(g),np.percentile(g,1)))
+
+print('sfx sample peak %.1f dB, voice %.1f'%(20*np.log10(np.abs(sf).max()),20*np.log10(np.abs(V).max())))
