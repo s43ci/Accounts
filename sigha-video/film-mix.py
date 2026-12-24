@@ -1,7 +1,7 @@
 import wave,numpy as np,glob
 from scipy.signal import butter,sosfilt
 from scipy.ndimage import maximum_filter1d,uniform_filter1d
-SR=48000;D='/tmp/claude-0/s/220384000771/scratchpad/';T=36.0;N=int(T*SR);o=np.zeros((N+SR*4,2));OFF=1.45;SFX=.052
+SR=48000;D='/tmp/claude-0/s/220384000771/scratchpad/';T=36.6;N=int(T*SR);o=np.zeros((N+SR*4,2));OFF=2.05;SFX=.052
 def rd(p):
     w=wave.open(p);return np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,w.getnchannels())/32768
 from scipy.signal import sosfiltfilt
@@ -26,7 +26,7 @@ def add(n,t,db=0,rate=1,cut=None,v=True):
     s=int((t+(OFF if v else 0))*SR-al);z=max(-s,0);s=max(s,0);x=x[z:][:len(o)-s];o[s:s+len(x)]+=x*10**(db/20)
 A=lambda *a,**k:add(*a,v=False,**k)
 # levels are dB of momentary loudness; 0 = soft accent, negative = texture
-A('swish',.25,-2);A('click',1.0,0);A('data',1.36,-5);A('taps',1.62,-6,cut=.35)
+A('swish',.2,-6);A('swish',1.36,-6,1.15);A('click',1.6,0);A('data',1.96,-5);A('taps',2.22,-6,cut=.35)
 add('click',1.14,-2);add('stutter',1.3,-5,cut=.3);add('rise',1.98,-5);add('boom',2.0,3);add('tumble',2.06,-3);add('shuffle',2.62,-1)
 add('air',3.42,-3);add('swish',4.12,-1,1.1);add('bass',4.8,-1);add('soft',4.86,-6,cut=.5)
 add('warp',5.5,-3);add('shuffle',6.23,0);add('roll',6.5,-7,1.1,cut=.7);add('click',6.74,-3)
@@ -59,7 +59,7 @@ def note(f,s,d,a,kind):
     else:
         e=np.minimum(1,np.minimum(x/.5,(d-x)/.5));y=sum(np.sin(2*np.pi*f*q*x+q) for q in(.997,1,1.004))/3*e
     m[i:i+n]+=a*y*np.minimum(1,x/.003)
-h,q1,q2,e1=OFF+2.0,OFF+11.8,OFF+17.2,35.4
+h,q1,q2,e1=OFF+2.0,OFF+11.8,OFF+17.2,36.0
 for f in(45,52,57):note(hz(f),0,h+.4,.05,'pad')
 mi=[(45,[57,60,64]),(41,[57,60,65]),(38,[57,62,65]),(40,[56,59,64])];ma=[(41,[60,65,69]),(43,[59,62,67]),(45,[60,64,69]),(48,[60,64,67])]
 def sec(a,b,ch,bright):
@@ -74,11 +74,13 @@ def sec(a,b,ch,bright):
             for f in c[1]:note(hz(f),s,min(bt*4,b-s)+.3,.055,'pad')
         k+=1
 sec(h,q1,mi,False);[note(hz(f),q1,q2-q1+.2,.05,'pad') for f in(45,52,60)];sec(q2,e1,ma,True)
-m*=np.clip((36-t)/.8,0,1);d=int(.011*SR);mus=np.stack([m,np.r_[np.zeros(d),m[:-d]]*.35+m*.65],1)
+m*=np.clip((T-t)/.8,0,1);d=int(.011*SR);mus=np.stack([m,np.r_[np.zeros(d),m[:-d]]*.35+m*.65],1)
 # voice: clean lows, light presence, gentle compression
-v=rd(D+'v/vo.wav')[:,0];v=sosfilt(butter(2,85,'hp',fs=SR,output='sos'),v);v=v+.22*sosfilt(butter(2,[2800,7500],'bp',fs=SR,output='sos'),v)
-env=np.sqrt(uniform_filter1d(v**2,int(.03*SR)))+1e-6;ref=np.percentile(env,92);v=v*np.minimum(1,(env/ref)**-.35*1.0)*np.where(env>ref*.02,1,.6);v=v/np.abs(v).max()*.86
-V=np.zeros(N);i=int(OFF*SR);V[i:i+len(v)]=v[:N-i]
+v=np.zeros(N)
+for p,at in(('v/vo0.wav',.08),('v/vo.wav',OFF)):y=rd(D+p)[:,0];i=int(at*SR);v[i:i+len(y)]+=y[:N-i]
+v=sosfilt(butter(2,85,'hp',fs=SR,output='sos'),v);v=v+.22*sosfilt(butter(2,[2800,7500],'bp',fs=SR,output='sos'),v)
+env=np.sqrt(np.maximum(uniform_filter1d(v**2,int(.03*SR)),0))+1e-6;ref=np.percentile(env,92);v=v*np.minimum(1,(env/ref)**-.35*1.0)*np.where(env>ref*.02,1,.6);v=v/np.abs(v).max()*.86
+V=v
 ve=uniform_filter1d(maximum_filter1d(np.abs(V),int(.12*SR)),int(.15*SR));du=1-.52*np.clip(ve/.35,0,1)
 sf=o*(1-.35*np.clip(ve/.35,0,1))[:,None];x=V[:,None]+sf+mus*(.42*du)[:,None]
 x=np.tanh(x*1.05)/np.tanh(1.05)*.92
@@ -89,7 +91,7 @@ print('rms  voice %.1f sfx %.1f music %.1f'%(r(V),r(sf),r(mus*.42*du[:,None])));
 wv=lambda z,f:(lambda w:(w.setnchannels(2),w.setsampwidth(2),w.setframerate(SR),w.writeframes((z.clip(-1,1)*32767).astype(np.int16).tobytes()),w.close()))(wave.open(f,'wb'))
 wv(sf*8,D+'v/sfx_only.wav')
 # masking check: how far effects sit under the voice whenever the voice is speaking
-e1=uniform_filter1d(V**2,int(.1*SR));e2=np.maximum(uniform_filter1d((sf**2).mean(1),int(.1*SR)),1e-12);on=e1>10**(-3)*.1
+e1=np.maximum(uniform_filter1d(V**2,int(.1*SR)),0);e2=np.maximum(uniform_filter1d((sf**2).mean(1),int(.1*SR)),1e-12);on=e1>10**(-3)*.1
 g=10*np.log10(e1[on]/e2[on]);print('voice above sfx while speaking: median %.0f dB, worst 1%% %.0f dB'%(np.median(g),np.percentile(g,1)))
 
 print('sfx sample peak %.1f dB, voice %.1f'%(20*np.log10(np.abs(sf).max()),20*np.log10(np.abs(V).max())))
