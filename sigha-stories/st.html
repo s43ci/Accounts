@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:S;src:url(thmanyahsans-Light.woff2);font-weight:300}
+@font-face{font-family:S;src:url(thmanyahsans-Regular.woff2);font-weight:400}
+@font-face{font-family:S;src:url(thmanyahsans-Bold.woff2);font-weight:700}
+@font-face{font-family:S;src:url(thmanyahsans-Black.woff2);font-weight:900}
+*{box-sizing:border-box;margin:0}body{font-family:S;width:3240px;display:flex}
+.s{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none}.a{position:absolute}
+.t{position:absolute;left:0;right:0;text-align:center;direction:rtl;white-space:nowrap;line-height:1.25}
+.big{font-weight:900}.grain{position:absolute;inset:0;background:url(grain.png);opacity:.10;mix-blend-mode:overlay;z-index:50}
+.ph{position:absolute;width:393px;height:850px;transform-origin:0 0}
+.bz{position:absolute;inset:-11px;border-radius:66px;background:linear-gradient(135deg,#6b6f86,#15162a 18%,#0b0b18 80%,#5b5f78)}
+.sc{position:absolute;inset:0;border-radius:55px;overflow:hidden;background:#f6f7fd}.sc img{position:absolute;left:0;top:52px;width:393px}
+.is{position:absolute;left:138px;top:11px;width:117px;height:33px;border-radius:20px;background:#05050c}
+.tm{position:absolute;left:44px;top:14px;font:700 17px S;color:#17165a}.bt{position:absolute;right:34px;top:20px;width:27px;height:14px;border-radius:4px;border:1.6px solid #17165a;padding:2px}.bt:after{content:"";display:block;width:16px;height:100%;background:#17165a;border-radius:1.5px}
+.pop{position:absolute;background-repeat:no-repeat;overflow:hidden}
+.logo{position:absolute;display:flex;direction:rtl;align-items:center;gap:18px;font-weight:700;font-size:52px;left:0;right:0;justify-content:center;top:150px}
+.pill{position:absolute;direction:rtl;white-space:nowrap;border-radius:99px;font-weight:700;display:flex;align-items:center;justify-content:center}
+</style><body><script>
+const I={"hero":{"x":20,"y":128.59375,"width":353,"height":176,"rad":"24px"},"steps":{"x":20,"y":165,"width":353,"height":339,"rad":"20px"},"toc":{"x":20,"y":92,"width":353,"height":238,"rad":"6px"}};
+const LG=(s,id,mono)=>`<svg viewBox="0 0 900 900" width="${s}" height="${s}"><defs><linearGradient id="l${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6cffc"/><stop offset=".3" stop-color="#6277f7"/><stop offset=".62" stop-color="#5142f5"/><stop offset="1" stop-color="#7d49f5"/></linearGradient></defs><rect width="900" height="900" rx="210" fill="${mono?'#fff':`url(#l${id})`}"/><path d="M278 258L519 160A83 83 0 0 1 600 304L364 401L444 455A134 134 0 1 1 278 258ZM622 642L381 740A83 83 0 0 1 300 596L536 499L456 445A134 134 0 1 1 622 642Z" fill="${mono?`url(#l${id})`:'#f5f6fc'}"/></svg>`;
+const phone=(img,x,y,k,rot,sh)=>`<div class=ph style="left:${x}px;top:${y}px;transform:scale(${k}) rotate(${rot}deg);filter:drop-shadow(0 34px 34px ${sh})"><div class=bz></div><div class=sc><img src="${img}.png"><div class=is></div><div class=tm>9:41</div><div class=bt></div></div></div>`;
+// lift a real piece of the screenshot out of the phone
+const pop=(img,b,x,y,w,rot,sh,r)=>{const k=w/b.width;return `<div class=pop style="left:${x}px;top:${y}px;width:${w}px;height:${b.height*k}px;border-radius:${(r??parseFloat(b.rad))*k}px;background-image:url(${img}.png);background-size:${393*k}px auto;background-position:${-b.x*k}px ${-b.y*k}px;transform:rotate(${rot}deg);box-shadow:${sh}"></div>`};
+const ex=(c,n,sx=-1.2)=>Array.from({length:n},(_,i)=>`${(sx*(i+1)).toFixed(1)}px ${(i+1)*1.6}px 0 ${c}`).join(',');
+const logo=(c,id,mono)=>`<div class=logo style="color:${c}">${LG(70,id,mono)}<span style="margin-top:-12px">صيغة</span></div>`;
+document.body.innerHTML=`
+<div class=s style="background:radial-gradient(900px 800px at 88% 4%,#a9d2ff,transparent 70%),radial-gradient(1000px 1000px at 5% 100%,#8a45f5,transparent 70%),linear-gradient(180deg,#6a78fb,#4f46f0 45%,#4a35dc)">
+ ${logo('#fff','a',1)}
+ <div class=t style="top:262px;font-weight:300;font-size:98px;color:#fff">صارت</div>
+ <div class="t big" style="top:318px;font-size:330px;line-height:1.3;color:#fff;text-shadow:${ex('#2b1fa8',13)},0 50px 60px rgba(20,8,110,.55)">أسهــل</div>
+ ${phone('H',213,800,1.665,0,'rgba(16,6,90,.6)')}
+ <div class=a style="left:0;right:0;bottom:0;height:430px;background:linear-gradient(180deg,transparent,#4130cf 30%)"></div>
+ ${pop('H',I.hero,86,1128,908,-3,'0 60px 80px -10px rgba(18,6,100,.75),0 0 0 3px rgba(255,255,255,.35)')}
+ <div class=pill style="left:190px;width:700px;top:1652px;height:112px;background:#fff;color:#3f35d8;font-size:52px;box-shadow:0 26px 40px rgba(20,8,110,.45)"><span style="margin-top:-10px">ادخل وابدأ، حتى بدون حساب</span></div>
+</div>
+<div class=s style="background:radial-gradient(1100px 1000px at 50% 48%,#ffe6a3,#FFCB4F 58%,#f0ac22)">
+ ${logo('#17165A','b')}
+ <div class="t big" style="top:236px;font-size:238px;line-height:1.35;color:#4b3df0;text-shadow:${ex('#231a86',12)},0 40px 44px rgba(120,70,0,.35)">5 خطوات</div>
+ <div class=t style="top:572px;font-weight:700;font-size:72px;color:#17165A">وبحثك جاهز للطباعة</div>
+ ${phone('D',213,722,1.665,0,'rgba(110,60,0,.3)')}
+ ${pop('D',I.steps,140,1078,800,0,'0 40px 60px -14px rgba(60,40,120,.45),0 0 0 2px rgba(80,60,200,.08)')}
+</div>
+<div class=s style="background:radial-gradient(900px 900px at 50% 42%,#ffffff,#eceefe 60%,#d6d9fb)">
+ ${logo('#17165A','c')}
+ <div class=t style="top:246px;font-weight:300;font-size:98px;color:#17165A">غيّر اللون</div>
+ <div class="t big" style="top:366px;font-size:212px;line-height:1.35;color:#4b3df0;text-shadow:${ex('#231a86',11)},0 40px 44px rgba(60,50,160,.3)">شوفه فورًا</div>
+ ${phone('T3',213,790,1.665,0,'rgba(40,34,130,.42)')}
+ ${pop('T2',I.toc,18,1000,600,-13,'0 40px 50px -10px rgba(40,30,110,.5)')}
+ ${pop('T1',I.toc,462,1000,600,13,'0 40px 50px -10px rgba(40,30,110,.5)')}
+ ${pop('T3',I.toc,170,1010,740,0,'0 60px 70px -10px rgba(40,30,110,.6)')}
+ ${pop('T3',{x:120,y:642,width:246,height:58,rad:'29'},150,1600,780,0,'0 44px 60px -8px rgba(40,30,110,.55),0 0 0 3px #5451f6')}
+</div>`;
+document.querySelectorAll('.s').forEach(s=>s.insertAdjacentHTML('beforeend','<div class=grain></div>'));
+</script>
