@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:S;src:url(thmanyahsans-Light.woff2);font-weight:300}
+@font-face{font-family:S;src:url(thmanyahsans-Regular.woff2);font-weight:400}
+@font-face{font-family:S;src:url(thmanyahsans-Bold.woff2);font-weight:700}
+*{box-sizing:border-box;margin:0}body{font-family:S;width:3240px;display:flex}
+.s{position:relative;width:1080px;height:1920px;overflow:hidden;flex:none;direction:rtl}
+.h{position:absolute;left:90px;right:90px;font-weight:700;font-size:112px;line-height:1.28;letter-spacing:0}
+.p{position:absolute;left:90px;right:90px;font-weight:400;font-size:50px;line-height:1.5}
+.c{text-align:center}.ic{position:absolute}
+.br{position:absolute;display:flex;align-items:center;gap:16px;font-weight:700;font-size:46px}.br span{margin-top:-10px}
+.ph{position:absolute;width:393px;height:850px;transform-origin:0 0;direction:ltr}
+.bz{position:absolute;inset:-9px;border-radius:63px;background:#0d0d14;box-shadow:0 0 0 2px #4a4b57,0 0 0 3.2px #1b1c24}
+.b1,.b2,.b3{position:absolute;width:4px;background:#30313b;border-radius:2px}.b1{left:-15px;top:180px;height:56px}.b2{left:-15px;top:248px;height:56px}.b3{right:-15px;top:215px;height:88px}
+.sc{position:absolute;inset:0;border-radius:54px;overflow:hidden;background:#f6f7fd}.sc img{position:absolute;left:0;top:52px;width:393px}
+.is{position:absolute;left:138px;top:11px;width:117px;height:33px;border-radius:20px;background:#05050c}
+.tm{position:absolute;left:46px;top:14px;font:700 17px S;color:#14143a}.st{position:absolute;right:32px;top:19px}
+</style><body><script>
+const LG=(s,id,mono)=>`<svg viewBox="0 0 900 900" width="${s}" height="${s}"><defs><linearGradient id="l${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a6cffc"/><stop offset=".3" stop-color="#6277f7"/><stop offset=".62" stop-color="#5142f5"/><stop offset="1" stop-color="#7d49f5"/></linearGradient></defs><rect width="900" height="900" rx="205" fill="${mono?'#fff':`url(#l${id})`}"/><path d="M278 258L519 160A83 83 0 0 1 600 304L364 401L444 455A134 134 0 1 1 278 258ZM622 642L381 740A83 83 0 0 1 300 596L536 499L456 445A134 134 0 1 1 622 642Z" fill="${mono?`url(#l${id})`:'#f5f6fc'}"/></svg>`;
+const st='<svg class=st width=62 height=15 viewBox="0 0 62 15" fill="#14143a"><rect x=0 y=9 width=3.4 height=5 rx=1 /><rect x=5 y=6.5 width=3.4 height=7.5 rx=1 /><rect x=10 y=4 width=3.4 height=10 rx=1 /><rect x=15 y=1 width=3.4 height=13 rx=1 /><rect x=34 y=1.5 width=23 height=12 rx=3.6 fill=none stroke="#14143a" stroke-width=1.3 /><rect x=36 y=3.5 width=17 height=8 rx=2 /><rect x=58.4 y=5.3 width=1.8 height=4.4 rx=.9 /></svg>';
+const phone=(img,x,y,w,sh)=>`<div class=ph style="left:${x}px;top:${y}px;transform:scale(${w/393});filter:drop-shadow(${sh})"><i class=b1></i><i class=b2></i><i class=b3></i><div class=bz></div><div class=sc><img src="${img}.png"><div class=is></div><div class=tm>9:41</div>${st}</div></div>`;
+document.body.innerHTML=`
+<div class=s style="background:#eef0fd;color:#14143a">
+ <div class=ic style="left:480px;top:190px;filter:drop-shadow(0 14px 20px rgba(81,66,245,.3))">${LG(120,'a')}</div>
+ <div class="h c" style="top:350px;left:0;right:0;white-space:nowrap;font-size:118px">حدّثنا تصميم صيغة</div>
+ <div class="p c" style="top:516px;color:#5a5b7c">واجهة جديدة، أبسط وأسهل بالاستخدام</div>
+ ${phone('H',210,690,660,'0 30px 34px rgba(50,44,140,.22)')}
+</div>
+<div class=s style="background:#4f46ee;color:#fff">
+ <div class=br style="right:90px;top:190px">${LG(66,'b',1)}<span>صيغة</span></div>
+ <div class=h style="top:300px">كل خطوات بحثك<br>بشاشة وحدة</div>
+ <div class=p style="top:600px;color:#dcdcff">تعرف شخلّصت وشنو باقي عليك</div>
+ ${phone('D',210,770,660,'0 34px 40px rgba(16,8,96,.42)')}
+</div>
+<div class=s style="background:#eef0fd;color:#14143a">
+ <div class=br style="right:90px;top:190px">${LG(66,'c')}<span>صيغة</span></div>
+ <div class=h style="top:300px">عدّل وشوف<br>النتيجة مباشرة</div>
+ <div class=p style="top:600px;color:#5a5b7c">الفهرست والخط والتباعد، كلها قدّامك</div>
+ ${phone('K0',474,770,540,'0 30px 34px rgba(50,44,140,.2)')}
+ ${phone('T0',66,910,560,'0 34px 40px rgba(40,34,120,.34)')}
+</div>`;
+</script>
